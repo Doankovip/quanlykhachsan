@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - DPN Hotel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background-color: #f8fafc; overflow: hidden; }
+
+        .auth-left {
+            flex: 1.2;
+            background: linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.7)), url('img/phong_gia_dinh.jpg') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            color: white;
+            position: relative;
+        }
+        .auth-left h1 { font-size: 48px; font-weight: 800; margin-bottom: 20px; line-height: 1.2; }
+        .auth-left p { font-size: 18px; opacity: 0.9; max-width: 500px; line-height: 1.6; }
+        .brand-logo { position: absolute; top: 40px; left: 60px; display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; }
+        
+        .auth-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        .auth-box { width: 100%; max-width: 420px; padding: 20px 0; }
+        .auth-box h2 { font-size: 32px; color: #1e293b; margin-bottom: 10px; font-weight: 800; }
+        .auth-box p.subtitle { color: #64748b; margin-bottom: 25px; font-size: 15px; }
+
+        .input-group { position: relative; margin-bottom: 15px; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 16px; }
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            color: #1e293b;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #10b981;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 15px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-auth:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 8px 15px rgba(16, 185, 129, 0.3); }
+        .btn-auth:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .auth-footer { text-align: center; margin-top: 25px; font-size: 14px; color: #64748b; }
+        .auth-footer a { color: #10b981; text-decoration: none; font-weight: 600; transition: 0.2s; }
+        .auth-footer a:hover { color: #059669; text-decoration: underline; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .auth-left { display: none; }
+            .auth-right { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-left">
+        <div class="brand-logo">
+            <i class="fa-solid fa-hotel" style="color: #34d399;"></i> DPN Hotel
+        </div>
+        <h1>Bắt đầu hành trình của bạn.</h1>
+        <p>Tạo tài khoản để nhận được nhiều ưu đãi hấp dẫn, đặt phòng nhanh chóng và trải nghiệm dịch vụ hoàn hảo nhất.</p>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-box">
+            <h2>Tạo Tài Khoản</h2>
+            <p class="subtitle">Chỉ mất vài giây để bắt đầu.</p>
+            
+            <form id="registerForm">
+                <div class="input-group">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="reg_username" placeholder="Tên đăng nhập" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="tel" id="reg_phone" placeholder="Số điện thoại" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="reg_password" placeholder="Mật khẩu" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <input type="password" id="reg_confirm_password" placeholder="Xác nhận mật khẩu" required>
+                </div>
+                <button type="submit" class="btn-auth" id="btnRegister">
+                    Đăng Ký Ngay <i class="fa-solid fa-user-plus"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Đã có tài khoản? <a href="login.html">Quay lại Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btnRegister');
+            const username = document.getElementById('reg_username').value;
+            const phone = document.getElementById('reg_phone').value;
+            const password = document.getElementById('reg_password').value;
+            const confirm_password = document.getElementById('reg_confirm_password').value;
+
+            if(password !== confirm_password) {
+                alert("Mật khẩu xác nhận không khớp!");
+                return;
+            }
+
+            // Hiệu ứng Loading
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tạo...';
+            btn.disabled = true;
+
+            fetch('api/register.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password, phone: phone })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    alert(data.message);
+                    window.location.href = 'login.html'; 
+                } else {
+                    alert(data.message);
+                    btn.innerHTML = 'Đăng Ký Ngay <i class="fa-solid fa-user-plus"></i>';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi:', error);
+                alert('Lỗi kết nối đến máy chủ!');
+                btn.innerHTML = 'Đăng Ký Ngay <i class="fa-solid fa-user-plus"></i>';
+                btn.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

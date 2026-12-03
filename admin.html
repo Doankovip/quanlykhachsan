@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Admin - DPN Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="admin-body">
+
+    <div class="admin-sidebar">
+        <div class="admin-logo">
+            <h2>Quản Trị Admin</h2>
+        </div>
+        <ul class="admin-nav">
+            <li id="nav-dashboard" class="active" onclick="switchAdminTab('dashboard')"><i class="fa-solid fa-chart-pie"></i> Thống kê</li>
+            <li id="nav-rooms" onclick="switchAdminTab('rooms')"><i class="fa-solid fa-border-all"></i> Quản lý phòng</li>
+            <li id="nav-housekeeping" onclick="switchAdminTab('housekeeping')"><i class="fa-solid fa-broom"></i> Quản lý Buồng phòng</li>
+            <li id="nav-bookings" onclick="switchAdminTab('bookings')"><i class="fa-solid fa-cart-shopping"></i> Quản lý đơn hàng</li>
+            <li id="nav-users" onclick="switchAdminTab('users')"><i class="fa-regular fa-user"></i> Quản lý người dùng</li>
+            <li id="nav-coupons" onclick="switchAdminTab('coupons')"><i class="fa-solid fa-gift"></i> Quản lý mã giảm giá</li>
+            <li id="nav-messages" onclick="switchAdminTab('messages')"><i class="fa-solid fa-envelope"></i> Hộp thư khách hàng</li>
+        </ul>
+    </div>
+
+    <div class="admin-main">
+        <header class="admin-header">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <h2 id="pageTitle" style="margin: 0; font-size: 22px;">Dashboard Quản Lý</h2>
+            </div>
+            <div class="header-actions" style="display: flex; align-items: center; gap: 20px;">
+                <button class="btn-outline-sm" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> Làm mới</button>
+                <div class="admin-user-info" onclick="logout()" title="Đăng xuất">
+                    <img src="" id="adminAvatar" alt="Avatar">
+                </div>
+            </div>
+        </header>
+
+        <div class="admin-content-wrapper">
+
+            <!-- TAB DASHBOARD -->
+            <div id="tab-dashboard" class="admin-tab-content" style="display: block;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center;">
+                    <p style="color: #64748b; margin: 0; font-size: 14px;">Tổng quan hoạt động khách sạn và thống kê chi tiết</p>
+                    
+                    <div class="export-actions" style="display: flex; gap: 10px; align-items: center;">
+                        <button class="btn-outline-sm" onclick="exportDashboardPDF()" style="color: #ef4444; border-color: #fca5a5; background: white;"><i class="fa-solid fa-file-pdf"></i> Xuất PDF</button>
+                        <button class="btn-outline-sm" onclick="exportDashboardExcel()" style="color: #10b981; border-color: #6ee7b7; background: white;"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+                        <select id="dashboardFilter" class="admin-select-sm" style="width: 140px; margin-left: 10px;" onchange="updateDashboardStats()">
+                            <option value="month">Tháng này</option>
+                            <option value="quarter">Quý này</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <p>Doanh Thu</p>
+                        <h3><span style="color: #10b981;"><i class="fa-solid fa-circle-dollar-to-slot"></i> <span id="statRevenue">0 đ</span></span> <small class="text-success">↑ +0%</small></h3>
+                        <span>Tổng doanh thu (Hoàn thành)</span>
+                    </div>
+                    <div class="stat-box">
+                        <p>Đặt Phòng</p>
+                        <h3><span style="color: #3b82f6;"><i class="fa-solid fa-cart-shopping"></i> <span id="statTotalBookings">0</span></span> <small class="text-success">↑ +0%</small></h3>
+                        <span>Đơn đã hoàn thành</span>
+                    </div>
+                    <div class="stat-box">
+                        <p>Khách Hàng</p>
+                        <h3><span style="color: #8b5cf6;"><i class="fa-solid fa-arrow-trend-up"></i> <span id="statTotalCustomers">0</span></span> <small class="text-success">↑ +0%</small></h3>
+                        <span>Khách hàng mới</span>
+                    </div>
+                    <div class="stat-box">
+                        <p>Tỷ Lệ Lấp Đầy</p>
+                        <h3><span style="color: #f59e0b;"><i class="fa-solid fa-house"></i> <span id="statOccupancy">0%</span></span> <small class="text-success">↑ +5.2%</small></h3>
+                    </div>
+                </div>
+
+                <div class="chart-container mt-4" style="height: 380px; background: white; border-radius: 12px; padding: 25px; border: 1px solid var(--border);">
+                    <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 20px;">
+                        <h4 style="font-size: 15px; color: #1e293b; margin:0;"><i class="fa-solid fa-chart-simple" style="color: #3b82f6;"></i> Biểu Đồ Doanh Thu & Đặt Phòng</h4>
+                        <div style="display: flex; gap: 15px; font-size: 12px; color: #64748b;">
+                            <span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; background:#3b82f6; border-radius:3px;"></span> Doanh thu</span>
+                            <span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; background:#10b981; border-radius:3px;"></span> Số lượng đơn</span>
+                        </div>
+                    </div>
+                    <div style="height: 280px; width: 100%;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bottom-charts-grid mt-4">
+                    <div class="chart-box">
+                        <h4><i class="fa-solid fa-chart-line" style="color: #ef4444;"></i> Thống Kê Phòng</h4>
+                        <div style="display: flex; justify-content: space-around; margin-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9;">
+                            <div style="text-align: center;"><h2 style="color: #3b82f6; font-size:28px;" id="statTotalRoomsBox">0</h2><span style="font-size:12px; color:#64748b;">Tổng phòng</span></div>
+                            <div style="text-align: center;"><h2 style="color: #10b981; font-size:28px;" id="statOccupiedRoomsBox">0</h2><span style="font-size:12px; color:#64748b;">Đang sử dụng</span></div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 13px; color: #475569; font-weight: 500;">
+                                <span>Phòng trống</span> <span class="badge-status bg-success" id="statAvailableBadge" style="padding: 2px 8px; border-radius: 12px;">0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #475569; font-weight: 500;">
+                                <span>Phòng đang sử dụng</span> <span class="badge-status" id="statOccupiedBadge" style="background:#f1f5f9; color:#64748b; padding: 2px 8px; border-radius: 12px;">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-box">
+                        <h4><i class="fa-solid fa-chart-simple" style="color: #10b981;"></i> Trạng Thái Phòng Hiện Tại</h4>
+                        <div style="height: 180px; width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 10px;">
+                            <canvas id="occupancyChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-box">
+                        <h4><i class="fa-solid fa-chart-pie" style="color: #f59e0b;"></i> Phân Bổ Loại Phòng</h4>
+                        <div style="height: 180px; width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 10px;">
+                            <canvas id="roomTypeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB QUẢN LÝ PHÒNG -->
+            <div id="tab-rooms" class="admin-tab-content" style="display: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <div></div>
+                    <button class="btn-primary" onclick="openAddRoomModal()"><i class="fa-solid fa-plus"></i> Thêm Phòng Mới</button>
+                </div>
+                <div class="admin-table-card">
+                    <table class="admin-table">
+                        <thead><tr><th>Ảnh phòng</th><th>Số phòng</th><th>Loại phòng</th><th>Giá/đêm</th><th>Tầng</th><th>Sức chứa</th><th style="text-align: center;">Hành động</th></tr></thead>
+                        <tbody id="adminRoomsData"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB QUẢN LÝ BUỒNG PHÒNG (MỚI) -->
+            <div id="tab-housekeeping" class="admin-tab-content" style="display: none;">
+                <div style="margin-bottom: 20px;">
+                    <p style="color: #64748b; margin: 0; font-size: 14px;">Theo dõi trạng thái vệ sinh của các phòng. Nhấn "Đã dọn xong" để mở phòng cho khách đặt tiếp.</p>
+                </div>
+                <div id="housekeepingGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;">
+                    <!-- Các phòng sẽ được load ở đây -->
+                </div>
+            </div>
+
+            <!-- TAB QUẢN LÝ ĐƠN HÀNG -->
+            <div id="tab-bookings" class="admin-tab-content" style="display: none;">
+                <div class="stats-grid mb-4" style="grid-template-columns: repeat(6, 1fr);">
+                    <div class="stat-box-mini"><span>Tổng đơn hàng</span><h4 style="color:#3b82f6;"><i class="fa-solid fa-bag-shopping"></i> <span id="sumTotalOrders">0</span></h4></div>
+                    <div class="stat-box-mini"><span>Chờ xác nhận</span><h4 style="color:#f59e0b;"><span id="sumPending">0</span></h4></div>
+                    <div class="stat-box-mini"><span>Đã xác nhận</span><h4 style="color:#10b981;"><span id="sumConfirmed">0</span></h4></div>
+                    <div class="stat-box-mini"><span>Hoàn thành</span><h4 style="color:#8b5cf6;"><span id="sumCompleted">0</span></h4></div>
+                    <div class="stat-box-mini"><span>Đã hủy</span><h4 style="color:#ef4444;"><span id="sumCancelled">0</span></h4></div>
+                    <div class="stat-box-mini"><span>Doanh thu</span><h4 style="color:#10b981;"><i class="fa-solid fa-circle-dollar-to-slot"></i> <span id="sumRevenueMini">0 đ</span></h4></div>
+                </div>
+
+                <div class="admin-table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Khách hàng</th><th>Phòng</th><th>Ngày</th><th>Thanh toán</th><th>Trạng thái</th><th>Tổng tiền</th><th style="text-align: center;">Thao tác</th></tr>
+                        </thead>
+                        <tbody id="adminBookingsData"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- TAB QUẢN LÝ NGƯỜI DÙNG -->
+            <div id="tab-users" class="admin-tab-content" style="display: none;">
+                <div class="admin-table-card">
+                    <table class="admin-table">
+                        <thead><tr><th>ID</th><th>Tên</th><th>Email</th><th>SĐT</th><th>Quyền</th><th style="text-align: center;">Hành động</th></tr></thead>
+                        <tbody id="adminUsersData"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB QUẢN LÝ MÃ GIẢM GIÁ -->
+            <div id="tab-coupons" class="admin-tab-content" style="display: none;">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                    <button class="btn-primary" onclick="openCouponModal()"><i class="fa-solid fa-plus"></i> Thêm mã</button>
+                </div>
+                <div class="admin-table-card">
+                    <table class="admin-table">
+                        <thead><tr><th>Mã</th><th>Giảm giá</th><th>Số lượng</th><th>Thời gian</th><th>Đơn tối thiểu</th><th style="text-align: center;">Thao tác</th></tr></thead>
+                        <tbody id="adminCouponsData"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB HỘP THƯ KHÁCH HÀNG -->
+            <div id="tab-messages" class="admin-tab-content" style="display: none;">
+                <div class="admin-table-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Khách hàng</th><th>Nội dung tin nhắn</th><th>Ngày gửi</th><th>Trạng thái</th><th style="text-align: center;">Thao tác</th></tr>
+                        </thead>
+                        <tbody id="adminMessagesData"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CÁC MODAL -->
+
+    <!-- Modal Thêm Mã Giảm Giá -->
+    <div id="couponModal" class="modal">
+        <div class="modal-content" style="width: 450px; padding: 25px; background: #fff; border-radius: 8px;">
+            <h3 style="margin-bottom: 20px; color: #1e293b;">Thêm Mã Giảm Giá Mới</h3>
+            <div class="modern-form">
+                <div class="form-group">
+                    <label>Mã Code (viết liền không dấu)</label>
+                    <input type="text" id="cpCode" placeholder="VD: SUMMER2026" style="text-transform: uppercase;">
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Phần trăm giảm (%)</label>
+                        <input type="number" id="cpPercent" min="1" max="100" placeholder="VD: 10">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Số lượt dùng</label>
+                        <input type="number" id="cpQty" value="100">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button class="btn-outline-sm" onclick="closeCouponModal()">Hủy</button>
+                    <button class="btn-primary" onclick="saveCoupon()">Lưu mã</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dịch Vụ Phát Sinh -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content" style="width: 500px; padding: 25px; background: #fff; border-radius: 8px;">
+            <h3 style="margin-bottom: 20px; color: #1e293b;"><i class="fa-solid fa-bell-concierge"></i> Dịch Vụ Phát Sinh</h3>
+
+            <div id="existingServicesList" style="margin-bottom: 20px; max-height: 180px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; background: #f8fafc;">
+            </div>
+
+            <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin-bottom: 20px;">
+
+            <h4 style="font-size: 14px; margin-bottom: 10px; color: #475569;">Gọi thêm dịch vụ mới:</h4>
+            <input type="hidden" id="srvBookingId">
+            <div class="modern-form">
+                <div class="form-group">
+                    <label>Chọn dịch vụ</label>
+                    <select id="srvSelect" class="admin-input" style="width: 100%;"></select>
+                </div>
+                <div class="form-group">
+                    <label>Số lượng</label>
+                    <input type="number" id="srvQty" value="1" min="1" class="admin-input" style="width: 100%;">
+                </div>
+                <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button class="btn-outline-sm" onclick="closeServiceModal()">Đóng</button>
+                    <button class="btn-primary" onclick="saveBookingService()">Thêm Dịch Vụ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa Phòng -->
+    <div id="roomModal" class="modal">
+        <div class="modal-content" style="width: 500px; padding: 25px; background: #fff; border-radius: 8px;">
+            <h3 id="roomModalTitle" style="margin-bottom: 20px; color: #1e293b;">Thêm Phòng Mới</h3>
+            <input type="hidden" id="manageRoomId">
+            <div class="modern-form">
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Số phòng</label>
+                        <input type="text" id="rmNumber" placeholder="VD: 101" class="admin-input" style="width: 100%;">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Loại phòng</label>
+                        <select id="rmType" class="admin-input" style="width: 100%;">
+                            <option value="Phòng Tiêu chuẩn (Standard)">Tiêu chuẩn (Standard)</option>
+                            <option value="Phòng Gia đình (Family)">Gia đình (Family)</option>
+                            <option value="Phòng Cao cấp (VIP)">Cao cấp (VIP)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Giá một đêm (VNĐ)</label>
+                    <input type="number" id="rmPrice" placeholder="VD: 300000" class="admin-input" style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Link ảnh (Đường dẫn cục bộ)</label>
+                    <input type="text" id="rmImage" value="img/phong_doi.jpg" class="admin-input" style="width: 100%;">
+                </div>
+                <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button class="btn-outline-sm" onclick="closeRoomModal()">Hủy</button>
+                    <button class="btn-primary" onclick="saveRoom()">Lưu Thông Tin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Trả Lời Tin Nhắn -->
+    <div id="replyMessageModal" class="modal">
+        <div class="modal-content" style="width: 600px; padding: 25px; background: #fff; border-radius: 8px;">
+            <h3 style="margin-bottom: 20px; color: #1e293b;"><i class="fa-solid fa-reply"></i> Phản hồi khách hàng</h3>
+            <input type="hidden" id="replyMsgId">
+            
+            <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 5px;"><strong>Khách hàng:</strong> <span id="replyMsgName"></span></p>
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 10px;"><strong>Email:</strong> <span id="replyMsgEmail"></span></p>
+                <p style="font-size: 14px; color: #1e293b; font-style: italic;">"<span id="replyMsgContent"></span>"</p>
+            </div>
+
+            <div class="modern-form">
+                <div class="form-group">
+                    <label>Nội dung phản hồi của bạn</label>
+                    <textarea id="replyMsgText" rows="4" class="admin-input" style="width: 100%; font-family: inherit;" placeholder="Nhập câu trả lời..."></textarea>
+                </div>
+                <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button class="btn-outline-sm" onclick="closeReplyModal()">Hủy</button>
+                    <button class="btn-primary" onclick="sendReply()">Gửi Phản Hồi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

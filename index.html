@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách phòng - DPN Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="modern-header">
+        <div class="header-brand" onclick="location.reload()" style="cursor: pointer;">
+            <i class="fa-solid fa-hotel" style="color: #6366f1; font-size: 24px;"></i>
+            <div><h2 style="font-size: 20px; font-weight: 800; color: #4f46e5; margin:0;">DPN Hotel</h2><span style="font-size: 10px; color: #94a3b8; font-weight: 600; letter-spacing: 1px;">LUXURY EXPERIENCE</span></div>
+        </div>
+        
+        <nav class="header-nav">
+            <a href="#" class="nav-link" onclick="openCartModal()">Giỏ hàng phòng <span class="cart-badge" id="navCartCount">0</span></a>
+            <a href="#" class="nav-link active">Tiện Nghi</a>
+            <a href="#" class="nav-link" onclick="openContactModal()">Liên Hệ</a>
+            <a href="#" class="nav-link" onclick="openAboutModal()">Giới Thiệu</a>
+        </nav>
+        
+        <div class="header-user">
+            <div class="user-badge" onclick="openUserProfile()">
+                <img src="" alt="Avatar" id="userAvatar">
+                <span id="userNameDisplay">User</span>
+            </div>
+            <button onclick="logout()" class="btn-logout-icon" title="Đăng xuất"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+        </div>
+    </header>
+
+    <main class="dashboard-wrapper">
+        <div class="page-header-center">
+            <h1>Danh sách phòng khách sạn</h1>
+            <p>Chọn phòng phù hợp với nhu cầu nghỉ dưỡng của bạn</p>
+        </div>
+
+        <!-- THANH CHỌN TẦNG -->
+        <div class="floor-tabs">
+            <button class="floor-tab active" onclick="selectFloor('all', this)"><i class="fa-solid fa-building"></i> Tất cả các tầng</button>
+            <button class="floor-tab" onclick="selectFloor(1, this)">Tầng 1</button>
+            <button class="floor-tab" onclick="selectFloor(2, this)">Tầng 2</button>
+            <button class="floor-tab" onclick="selectFloor(3, this)">Tầng 3</button>
+            <button class="floor-tab" onclick="selectFloor(4, this)">Tầng 4</button>
+            <button class="floor-tab" onclick="selectFloor(5, this)">Tầng 5</button>
+        </div>
+
+        <!-- THANH CÔNG CỤ TÌM KIẾM & LỌC -->
+        <div class="filter-container">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchRoom" placeholder="Tìm số phòng, loại phòng...">
+            </div>
+            <div class="filter-group">
+                <select id="filterType">
+                    <option value="all">Tất cả loại phòng</option>
+                    <option value="Tiêu chuẩn">Phòng Tiêu chuẩn</option>
+                    <option value="Đơn">Phòng Đơn</option>
+                    <option value="Đôi">Phòng Đôi</option>
+                    <option value="Gia đình">Phòng Gia đình</option>
+                    <option value="VIP">Phòng VIP</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="filterPrice">
+                    <option value="all">Mọi mức giá</option>
+                    <option value="0-500000">Dưới 500.000đ</option>
+                    <option value="500000-1000000">500.000đ - 1.000.000đ</option>
+                    <option value="1000000-999999999">Trên 1.000.000đ</option>
+                </select>
+            </div>
+            <button class="btn-reset-filter" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Làm mới</button>
+        </div>
+
+        <div id="roomData" class="room-grid"></div>
+    </main>
+
+    <!-- CÁC MODAL -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content booking-detail-modal">
+            <span class="close-modal close-detail" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div class="booking-grid">
+                <div class="booking-left">
+                    <div class="main-image-container"><img id="detailMainImage" src="img/phong_doi.jpg" alt="Room Image"></div>
+                    <div class="info-section">
+                        <h3>Thông tin phòng</h3>
+                        <div class="info-grid">
+                            <div><i class="fa-solid fa-location-dot" style="color: #3b82f6;"></i> DPN Hotel Central</div>
+                            <div><i class="fa-solid fa-layer-group" style="color: #10b981;"></i> Tầng: <span id="detailFloor">...</span></div>
+                            <div><i class="fa-solid fa-door-open" style="color: #8b5cf6;"></i> Số phòng: <span id="detailRoomNumber" style="font-weight: bold;">...</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="booking-right">
+                    <div class="booking-form-card">
+                        <h2 id="detailRoomType" class="room-title">Loại phòng...</h2>
+                        <div class="room-price-display"><span id="detailPrice" class="price-highlight">0 đ</span> <span class="price-unit">/ đêm</span></div>
+                        <form id="addToCartForm" class="modern-form">
+                            <input type="hidden" id="bookRoomId">
+                            <input type="hidden" id="bookRoomRawPrice">
+                            <div class="form-group"><label>Ngày nhận phòng <span style="color: red;">*</span></label><input type="date" id="bookCheckIn" required></div>
+                            <div class="form-group"><label>Ngày trả phòng <span style="color: red;">*</span></label><input type="date" id="bookCheckOut" required></div>
+                            <div class="guest-selection">
+                                <div class="form-group"><label>Người lớn</label><select><option>1</option><option selected>2</option></select></div>
+                                <div class="form-group"><label>Trẻ em</label><select><option selected>0</option><option>1</option></select></div>
+                            </div>
+                            <button type="submit" class="btn-submit-booking"><i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content cart-modal-content">
+            <span class="close-modal close-detail" onclick="closeCartModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div class="cart-header"><h2><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng của bạn</h2><p>Bạn có <span id="cartCountHeader">0</span> phòng trong giỏ hàng</p></div>
+            <div class="cart-layout">
+                <div class="cart-items-list" id="cartItemsContainer"></div>
+                <div class="cart-summary-box">
+                    <h3><i class="fa-regular fa-rectangle-list"></i> Tóm tắt đơn hàng</h3>
+                    <div class="summary-row"><span>Số phòng:</span> <span id="cartTotalRooms">0 phòng</span></div>
+                    <div class="summary-row"><span>Tổng số đêm:</span> <span id="cartTotalNights">0 đêm</span></div>
+                    <hr>
+                    <div class="summary-row total"><span>Tổng cộng:</span> <span id="cartTotalPrice" style="color: #ef4444;">0 đ</span></div>
+                    <button class="btn-checkout-primary" onclick="openCheckoutModal()">Tiến hành thanh toán</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content checkout-modal-content">
+            <span class="close-modal close-detail" onclick="closeCheckoutModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div style="text-align: center; margin-bottom: 25px;"><h2 style="font-size: 24px; color: #1e293b;">Thông tin thanh toán</h2><p style="color: #64748b;">Vui lòng kiểm tra thông tin và hoàn tất thanh toán</p></div>
+            <form id="checkoutForm" class="checkout-3-cols">
+                <div class="checkout-col">
+                    <div class="col-header">Danh sách phòng đã chọn <span class="badge-count" id="chkRoomCountBadge">0</span></div>
+                    <div id="checkoutItemsList" class="chk-item-list"></div>
+                    <div class="chk-mini-summary">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; color:#475569;"><span>Tổng số đêm:</span> <strong id="chkTotalNights">0 đêm</strong></div>
+                        <div style="display:flex; justify-content:space-between; font-size:18px; margin-top: 10px;"><span>Tổng cộng:</span> <strong id="chkTotalPriceLeft" style="color: #2563eb;">0 đ</strong></div>
+                    </div>
+                </div>
+                <div class="checkout-col">
+                    <h3 class="chk-section-title"><i class="fa-regular fa-user"></i> Thông tin khách hàng</h3>
+                    <div class="modern-form">
+                        <div class="form-group"><label>Họ và tên *</label><input type="text" id="chkName" required></div>
+                        <div style="display: flex; gap: 15px;">
+                            <div class="form-group" style="flex: 1;"><label>Email *</label><input type="email" id="chkEmail" required></div>
+                            <div class="form-group" style="flex: 1;"><label>Số điện thoại *</label><input type="text" id="chkPhone" required></div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="chk-section-title" style="margin-top: 25px;"><i class="fa-regular fa-credit-card"></i> Phương thức thanh toán</h3>
+                    <div class="payment-methods">
+                        <label class="pay-method">
+                            <input type="radio" name="payment" value="vnpay" checked> 
+                            <div class="pay-info"><b>VNPay</b><span>Thanh toán qua thẻ ATM/Visa/QR</span></div>
+                        </label>
+                        <label class="pay-method">
+                            <input type="radio" name="payment" value="momo"> 
+                            <div class="pay-info"><b>Ví MoMo</b><span>Thanh toán tiện lợi qua ứng dụng MoMo</span></div>
+                        </label>
+                        <label class="pay-method">
+                            <input type="radio" name="payment" value="zalopay"> 
+                            <div class="pay-info"><b>Ví ZaloPay</b><span>Thanh toán nhanh chóng qua ZaloPay</span></div>
+                        </label>
+                        <label class="pay-method">
+                            <input type="radio" name="payment" value="cash"> 
+                            <div class="pay-info"><b>Thanh toán tại khách sạn</b><span>Thanh toán khi nhận phòng</span></div>
+                        </label>
+                    </div>
+                </div>
+                <div class="checkout-col">
+                    <h3 class="chk-section-title"><i class="fa-solid fa-receipt"></i> Chi tiết thanh toán</h3>
+                    <div class="chk-summary-box">
+                        
+                        <div class="discount-box" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <input type="text" id="chkDiscountCode" placeholder="Nhập mã giảm giá" style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; text-transform: uppercase;">
+                            <button type="button" onclick="applyDiscount()" style="background: #1e293b; color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; font-weight: 600;">Áp dụng</button>
+                        </div>
+                        <div id="discountMessage" style="font-size: 12px; margin-bottom: 15px; display: none;"></div>
+
+                        <div class="summary-row"><span>Số phòng đã chọn:</span> <strong id="chkSummaryRooms">0 phòng</strong></div>
+                        <div class="summary-row"><span>Tổng số đêm:</span> <strong id="chkSummaryNights">0 đêm</strong></div>
+                        <hr style="border:0; border-top:1px dashed #cbd5e1; margin:15px 0;">
+                        <div class="summary-row"><span>Tạm tính:</span> <strong id="chkSubtotal">0 đ</strong></div>
+                        
+                        <div class="summary-row" id="chkDiscountRow" style="display: none; color: #10b981;"><span>Giảm giá:</span> <strong id="chkDiscountAmount">- 0 đ</strong></div>
+                        
+                        <div class="summary-row total-box" style="margin-top: 20px;"><span>Tổng cộng:</span> <strong id="chkFinalPrice" style="color: #10b981; font-size: 22px;">0 đ</strong></div>
+                        <button type="submit" class="btn-final-checkout">Xác nhận thanh toán</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="userProfileModal" class="modal">
+        <div class="modal-content profile-modal-content">
+            <span class="close-profile" onclick="closeUserProfile()"><i class="fa-solid fa-xmark"></i></span>
+            <div class="profile-layout">
+                <div class="profile-sidebar">
+                    <div class="profile-sidebar-header">
+                        <img src="" id="profileAvatar" alt="Avatar">
+                        <h3 id="profileName">User Name</h3>
+                        <p id="profileEmail" style="font-size: 13px; opacity: 0.8; margin-bottom: 10px;">user@email.com</p>
+                        <span class="member-badge">Thành viên</span>
+                    </div>
+                    <div class="profile-sidebar-menu">
+                        <a href="#" class="profile-menu-item active"><i class="fa-regular fa-user" style="width:20px;"></i> Thông tin cá nhân</a>
+                        <a href="#" class="profile-menu-item"><i class="fa-solid fa-bag-shopping" style="width:20px;"></i> Đơn hàng của tôi</a>
+                        <a href="#" class="profile-menu-item"><i class="fa-regular fa-envelope" style="width:20px;"></i> Hộp thư hỗ trợ</a>
+                        <a href="#" class="profile-menu-item" style="color: #ef4444;" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket" style="width:20px;"></i> Đăng xuất</a>
+                    </div>
+                </div>
+                
+                <div class="profile-main">
+                    <!-- TAB THÔNG TIN CÁ NHÂN -->
+                    <div id="profileInfoTab" class="profile-tab-content active">
+                        <div class="profile-card">
+                            <div class="profile-main-header">
+                                <i class="fa-regular fa-user"></i>
+                                <div>
+                                    <h2>Thông tin cá nhân</h2>
+                                    <p>Quản lý thông tin cá nhân của bạn</p>
+                                </div>
+                            </div>
+                            <div class="profile-info-form">
+                                <form id="profileInfoForm">
+                                    <div class="form-row">
+                                        <div class="form-group full-width">
+                                            <label>Họ và tên</label>
+                                            <input type="text" id="profileFullName" class="profile-input" value="">
+                                        </div>
+                                    </div>
+                                    <div class="form-row two-cols">
+                                        <div class="form-group">
+                                            <label>Số điện thoại</label>
+                                            <input type="tel" id="profilePhone" class="profile-input" value="">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Email</label>
+                                            <input type="email" id="profileEmailInput" class="profile-input" readonly disabled>
+                                            <small style="color: #64748b; font-size: 11px;">Email không thể thay đổi</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group full-width">
+                                            <label>Địa chỉ giao hàng</label>
+                                            <input type="text" id="profileAddress" class="profile-input" placeholder="Số nhà, tên đường, thành phố">
+                                        </div>
+                                    </div>
+                                    <div class="form-row two-cols">
+                                        <div class="form-group">
+                                            <label>Ngày sinh</label>
+                                            <input type="date" id="profileBirthdate" class="profile-input" value="">
+                                        </div>
+                                        <div class="form-group"></div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn-save-profile"><i class="fa-regular fa-floppy-disk"></i> Cập nhật thông tin</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB ĐƠN HÀNG -->
+                    <div id="profileOrdersTab" class="profile-tab-content">
+                        <div class="profile-card">
+                            <div class="profile-main-header">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <div>
+                                    <h2>Đặt phòng của tôi</h2>
+                                    <p>Theo dõi đặt phòng và lịch sử khách sạn của bạn</p>
+                                </div>
+                            </div>
+                            <div class="profile-tabs">
+                                <button class="profile-tab active" onclick="filterUserOrders('all', this)">Tất cả</button>
+                                <button class="profile-tab" onclick="filterUserOrders('pending', this)"><i class="fa-regular fa-clock"></i> Chờ xác nhận</button>
+                            </div>
+                            
+                            <div style="max-height: 450px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                <table class="profile-table" style="width: 100%; border-collapse: collapse; position: relative;">
+                                    <thead style="position: sticky; top: 0; background: #f8fafc; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                        <tr>
+                                            <th style="padding: 12px; text-align: left;">Mã đơn hàng</th>
+                                            <th style="padding: 12px; text-align: left;">Ngày đặt</th>
+                                            <th style="padding: 12px; text-align: left;">Phòng</th>
+                                            <th style="padding: 12px; text-align: left;">Ngày nhận/trả</th>
+                                            <th style="padding: 12px; text-align: left;">Tổng tiền</th>
+                                            <th style="padding: 12px; text-align: left;">Thanh toán</th>
+                                            <th style="padding: 12px; text-align: left;">Trạng thái</th>
+                                            <th style="padding: 12px; text-align: center;">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="profileBookingsData"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB HỘP THƯ HỖ TRỢ (CHAT) -->
+                    <div id="profileMessagesTab" class="profile-tab-content">
+                        <div class="profile-card" style="display: flex; flex-direction: column; height: 550px;">
+                            <div class="profile-main-header">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                                <div>
+                                    <h2>Hộp thư hỗ trợ</h2>
+                                    <p>Trao đổi trực tiếp với lễ tân DPN Hotel</p>
+                                </div>
+                            </div>
+                            
+                            <!-- KHUNG CHAT -->
+                            <div id="userMessagesList" style="margin-top: 15px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; padding-right: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px;">
+                                <!-- Tin nhắn sẽ được load ở đây -->
+                            </div>
+
+                            <!-- Ô NHẬP TIN NHẮN -->
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <input type="text" id="chatMessageInput" placeholder="Nhập tin nhắn của bạn..." style="flex: 1; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none;" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                                <button onclick="sendChatMessage()" class="btn-primary" style="padding: 0 20px; border-radius: 8px; background: #3b82f6; color: white; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                    <i class="fa-solid fa-paper-plane"></i> Gửi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customerServiceModal" class="modal">
+        <div class="modal-content" style="width: 400px; padding: 25px; background: #fff; border-radius: 8px;">
+            <span class="close-modal close-detail" onclick="closeCustomerServiceModal()"><i class="fa-solid fa-xmark"></i></span>
+            <h3 style="margin-bottom: 10px; color: #1e293b;"><i class="fa-solid fa-bell-concierge"></i> Gọi Dịch Vụ Thêm</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Dịch vụ sẽ được phục vụ tận phòng và tự động cộng vào hóa đơn của bạn.</p>
+            
+            <input type="hidden" id="custSrvBookingId">
+            <div class="modern-form">
+                <div class="form-group">
+                    <label>Chọn dịch vụ</label>
+                    <select id="custSrvSelect" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none;"></select>
+                </div>
+                <div class="form-group">
+                    <label>Số lượng</label>
+                    <input type="number" id="custSrvQty" value="1" min="1" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none;">
+                </div>
+                <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn-outline-sm" style="padding: 10px 15px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; cursor: pointer; font-weight: 600;" onclick="closeCustomerServiceModal()">Hủy</button>
+                    <button type="button" class="btn-primary" style="padding: 10px 15px; border-radius: 6px; border: none; background: #3b82f6; color: white; cursor: pointer; font-weight: 600;" onclick="submitCustomerService()">Xác nhận gọi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GIỚI THIỆU -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content" style="width: 800px; max-width: 95%; padding: 0; overflow: hidden; position: relative;">
+            <span class="close-modal close-detail" onclick="closeAboutModal()" style="top: 15px; right: 15px; background: rgba(255,255,255,0.8);"><i class="fa-solid fa-xmark"></i></span>
+            
+            <div style="height: 300px; background: linear-gradient(rgba(15, 23, 42, 0.3), rgba(15, 23, 42, 0.7)), url('img/phong_gia_dinh.jpg') center/cover; display: flex; align-items: flex-end; padding: 40px;">
+                <div>
+                    <h1 style="color: white; font-size: 32px; font-weight: 800; margin-bottom: 10px;">Về DPN Hotel</h1>
+                    <p style="color: #e2e8f0; font-size: 16px;">Nơi mang đến trải nghiệm nghỉ dưỡng hoàn hảo.</p>
+                </div>
+            </div>
+            
+            <div style="padding: 40px;">
+                <p style="color: #475569; line-height: 1.8; margin-bottom: 20px; font-size: 15px;">
+                    Được thành lập với khát vọng mang đến một không gian nghỉ dưỡng đẳng cấp và ấm cúng, <strong>DPN Hotel</strong> tự hào là điểm đến lý tưởng cho cả khách du lịch và khách công tác. Chúng tôi sở hữu hệ thống 150 phòng nghỉ được thiết kế tinh tế, từ phòng Standard tiện nghi cho đến các phòng VIP sang trọng bậc nhất.
+                </p>
+                <p style="color: #475569; line-height: 1.8; margin-bottom: 30px; font-size: 15px;">
+                    Với phương châm "Khách hàng là trọng tâm", đội ngũ nhân viên chuyên nghiệp của chúng tôi luôn sẵn sàng phục vụ 24/7, đảm bảo mỗi kỳ nghỉ của bạn đều trọn vẹn và đáng nhớ.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: center; background: #f8fafc; padding: 25px; border-radius: 12px;">
+                    <div>
+                        <i class="fa-solid fa-bed" style="font-size: 30px; color: #3b82f6; margin-bottom: 10px;"></i>
+                        <h3 style="font-size: 24px; color: #1e293b;">150+</h3>
+                        <p style="font-size: 13px; color: #64748b; font-weight: 600;">Phòng nghỉ</p>
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-face-smile" style="font-size: 30px; color: #10b981; margin-bottom: 10px;"></i>
+                        <h3 style="font-size: 24px; color: #1e293b;">10.000+</h3>
+                        <p style="font-size: 13px; color: #64748b; font-weight: 600;">Khách hàng hài lòng</p>
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-award" style="font-size: 30px; color: #f59e0b; margin-bottom: 10px;"></i>
+                        <h3 style="font-size: 24px; color: #1e293b;">5 Sao</h3>
+                        <p style="font-size: 13px; color: #64748b; font-weight: 600;">Tiêu chuẩn dịch vụ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LIÊN HỆ -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content" style="width: 900px; max-width: 95%; padding: 40px; position: relative;">
+            <span class="close-modal close-detail" onclick="closeContactModal()" style="top: 15px; right: 15px;"><i class="fa-solid fa-xmark"></i></span>
+            
+            <h2 style="font-size: 28px; color: #1e293b; margin-bottom: 10px; text-align: center;">Liên Hệ Với Chúng Tôi</h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 30px;">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn.</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <div>
+                    <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                        <div style="width: 45px; height: 45px; background: #eff6ff; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #3b82f6; font-size: 18px; flex-shrink: 0;"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <h4 style="color: #1e293b; margin-bottom: 5px; font-size: 16px;">Địa chỉ</h4>
+                            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">123 Đường ABC, Quận 1, TP. Hồ Chí Minh</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                        <div style="width: 45px; height: 45px; background: #ecfdf5; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #10b981; font-size: 18px; flex-shrink: 0;"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <h4 style="color: #1e293b; margin-bottom: 5px; font-size: 16px;">Điện thoại</h4>
+                            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">0123.456.789<br>0987.654.321</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                        <div style="width: 45px; height: 45px; background: #fef2f2; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #ef4444; font-size: 18px; flex-shrink: 0;"><i class="fa-solid fa-envelope"></i></div>
+                        <div>
+                            <h4 style="color: #1e293b; margin-bottom: 5px; font-size: 16px;">Email</h4>
+                            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">support@dpnhotel.com</p>
+                        </div>
+                    </div>
+
+                    <div style="border-radius: 12px; overflow: hidden; height: 200px;">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.5177580358645!2d106.70207431533455!3d10.771664992324475!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f40a390c8d5%3A0x6e9e0e1b5e6a4e4a!2zSOG7kyBDaMOtIE1pbmgsIFRow6BuaCBwaOG7kSBI4buTIENow60gTWluaA!5e0!3m2!1svi!2s!4v1625555555555!5m2!1svi!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+                
+                <div>
+                    <form id="contactForm">
+                        <div class="modern-form">
+                            <div class="form-group">
+                                <label>Họ và tên</label>
+                                <input type="text" id="ctName" placeholder="Nhập họ tên của bạn..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email liên hệ</label>
+                                <input type="email" id="ctEmail" placeholder="Nhập email của bạn..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nội dung tin nhắn</label>
+                                <textarea id="ctMessage" rows="5" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; font-family: inherit;" required></textarea>
+                            </div>
+                            <button type="submit" class="btn-submit-booking" style="margin-top: 15px;">Gửi Tin Nhắn <i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

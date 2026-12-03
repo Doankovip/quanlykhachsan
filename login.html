@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - DPN Hotel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background-color: #f8fafc; overflow: hidden; }
+
+        /* Cột trái: Hình ảnh */
+        .auth-left {
+            flex: 1.2;
+            background: linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.7)), url('img/phong_vip.jpg') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            color: white;
+            position: relative;
+        }
+        .auth-left h1 { font-size: 48px; font-weight: 800; margin-bottom: 20px; line-height: 1.2; }
+        .auth-left p { font-size: 18px; opacity: 0.9; max-width: 500px; line-height: 1.6; }
+        .brand-logo { position: absolute; top: 40px; left: 60px; display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; }
+        
+        /* Cột phải: Form */
+        .auth-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 40px;
+        }
+        .auth-box { width: 100%; max-width: 420px; }
+        .auth-box h2 { font-size: 32px; color: #1e293b; margin-bottom: 10px; font-weight: 800; }
+        .auth-box p.subtitle { color: #64748b; margin-bottom: 30px; font-size: 15px; }
+
+        /* Input Styles */
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 16px; }
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            color: #1e293b;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Button Styles */
+        .btn-auth {
+            width: 100%;
+            padding: 15px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-auth:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 8px 15px rgba(59, 130, 246, 0.3); }
+        .btn-auth:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .auth-footer { text-align: center; margin-top: 30px; font-size: 14px; color: #64748b; }
+        .auth-footer a { color: #3b82f6; text-decoration: none; font-weight: 600; transition: 0.2s; }
+        .auth-footer a:hover { color: #2563eb; text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .auth-left { display: none; }
+            .auth-right { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-left">
+        <div class="brand-logo">
+            <i class="fa-solid fa-hotel" style="color: #60a5fa;"></i> DPN Hotel
+        </div>
+        <h1>Chào mừng trở lại!</h1>
+        <p>Đăng nhập để tiếp tục trải nghiệm dịch vụ nghỉ dưỡng đẳng cấp và quản lý các đặt phòng của bạn một cách dễ dàng.</p>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-box">
+            <h2>Đăng Nhập</h2>
+            <p class="subtitle">Vui lòng nhập thông tin tài khoản của bạn.</p>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="username" placeholder="Tên đăng nhập" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="Mật khẩu" required>
+                </div>
+                <button type="submit" class="btn-auth" id="btnLogin">
+                    Đăng Nhập <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const btn = document.getElementById('btnLogin');
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+
+            // Hiệu ứng Loading
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+            btn.disabled = true;
+
+            fetch('api/login.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: usernameInput, password: passwordInput })
+            })
+            .then(response => response.json()) 
+            .then(data => {
+                if(data.status === 'success') {
+                    sessionStorage.setItem('current_user', data.username);
+                    sessionStorage.setItem('user_role', data.role);
+                    window.location.href = 'index.html'; 
+                } else {
+                    alert(data.message);
+                    btn.innerHTML = 'Đăng Nhập <i class="fa-solid fa-arrow-right-to-bracket"></i>';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi kết nối:', error);
+                alert('Không thể kết nối đến máy chủ!');
+                btn.innerHTML = 'Đăng Nhập <i class="fa-solid fa-arrow-right-to-bracket"></i>';
+                btn.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>
